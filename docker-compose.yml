@@ -1,0 +1,41 @@
+
+services:
+  postgres:
+    image: postgres:17.6
+    container_name: postgres-db
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=eduar
+      - POSTGRES_PASSWORD=12345
+      - POSTGRES_DB=spring-db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - springnet
+
+  app:
+    build: .
+    container_name: spring_crud
+    depends_on:
+      - postgres
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/spring-db
+      - SPRING_DATASOURCE_USERNAME=eduar
+      - SPRING_DATASOURCE_PASSWORD=12345
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_JPA_SHOW_SQL=true
+    ports:
+      - "8080:8080"
+    networks:
+      - springnet
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+
+networks:
+  springnet:
+    driver: bridge
+
